@@ -9,7 +9,7 @@
 - pytest
 
 ## Демо
-🔗 https://taskflow-xxxx.onrender.com
+🔗 http://46.17.104.207:8000
 
 ## Скриншоты
 ![Список задач](docs/screenshots/tasks.png)
