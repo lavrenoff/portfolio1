@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Мои задачи — TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Мои задачи</h1>
+  <a class="btn btn-primary" href="{{ url_for('tasks.create_task') }}">+ Новая задача</a>
+</div>
+
+<form class="row g-2 mb-4" method="get">
+  <div class="col-auto">
+    <select name="status" class="form-select">
+      <option value="">Все статусы</option>
+      <option value="todo" {% if current_status == 'todo' %}selected{% endif %}>К выполнению</option>
+      <option value="in_progress" {% if current_status == 'in_progress' %}selected{% endif %}>В работе</option>
+      <option value="done" {% if current_status == 'done' %}selected{% endif %}>Готово</option>
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="priority" class="form-select">
+      <option value="">Все приоритеты</option>
+      <option value="low" {% if current_priority == 'low' %}selected{% endif %}>Низкий</option>
+      <option value="medium" {% if current_priority == 'medium' %}selected{% endif %}>Средний</option>
+      <option value="high" {% if current_priority == 'high' %}selected{% endif %}>Высокий</option>
+    </select>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-secondary" type="submit">Фильтр</button>
+  </div>
+</form>
+
+{% if tasks %}
+<table class="table table-hover align-middle">
+  <thead>
+    <tr>
+      <th>Название</th>
+      <th>Статус</th>
+      <th>Приоритет</th>
+      <th>Срок</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for task in tasks %}
+    <tr>
+      <td>
+        <strong>{{ task.title }}</strong>
+        {% if task.description %}<div class="text-muted small">{{ task.description[:80] }}{% if task.description|length > 80 %}…{% endif %}</div>{% endif %}
+      </td>
+      <td>
+        {% if task.status == 'done' %}<span class="badge bg-success">Готово</span>
+        {% elif task.status == 'in_progress' %}<span class="badge bg-warning text-dark">В работе</span>
+        {% else %}<span class="badge bg-secondary">К выполнению</span>{% endif %}
+      </td>
+      <td>
+        {% if task.priority == 'high' %}<span class="badge bg-danger">Высокий</span>
+        {% elif task.priority == 'medium' %}<span class="badge bg-info text-dark">Средний</span>
+        {% else %}<span class="badge bg-light text-dark">Низкий</span>{% endif %}
+      </td>
+      <td>{{ task.due_date or '—' }}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('tasks.edit_task', task_id=task.id) }}">Изменить</a>
+        <form class="d-inline" method="post" action="{{ url_for('tasks.delete_task', task_id=task.id) }}" onsubmit="return confirm('Удалить задачу?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger" type="submit">Удалить</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="alert alert-secondary">Задач пока нет. <a href="{{ url_for('tasks.create_task') }}">Создайте первую</a>.</div>
+{% endif %}
+{% endblock %}
